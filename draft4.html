@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Special Day for a Special Someone</title>
+<style>
+  body {
+    font-family: 'Arial', sans-serif;
+    background: #ffe6e6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .slide {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+
+  .active {
+    display: flex;
+  }
+
+  button {
+    background: #ff4d6d;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    margin: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: transform 0.2s;
+    position: relative;
+  }
+
+  button:hover {
+    background: #ff1a4d;
+  }
+
+  input {
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    margin-top: 10px;
+  }
+
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(255, 255, 255, 0.2);
+    z-index: 0;
+  }
+
+  .slide > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .outfit-options {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+
+  .outfit-options img {
+    width: 80px;
+    height: 80px;
+    margin: 10px;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .outfit-options img:hover {
+    transform: scale(1.1);
+    border-color: #ff4d6d;
+  }
+</style>
+</head>
+<body>
+
+<!-- Slide 0: Intro -->
+<div id="slide0" class="slide active">
+  <h1>Love grows where my rosemary goes!!</h1>
+  <p>Take a stroll today and see if you find love!</p>
+  <button onclick="nextSlide(1)">Start</button>
+</div>
+
+<!-- Slide 1: Choose Fighter -->
+<div id="slide1" class="slide">
+  <h1>Choose your fighter</h1>
+  <p>Who will you be today?</p>
+  <button onclick="chooseFighter('male')">Male</button>
+  <button onclick="chooseFighter('female')">Female</button>
+</div>
+
+<!-- Slide 1b: Choose Outfit -->
+<div id="slide1b" class="slide">
+  <h1>Choose your outfit</h1>
+  <p>Pick one you like best (placeholder for now)</p>
+  <div class="outfit-options" id="outfitOptions">
+    <!-- Placeholder images inserted dynamically -->
+  </div>
+</div>
+
+<!-- Slide 2: Choose attraction -->
+<div id="slide2" class="slide">
+  <h1>Which gender are you attracted to?</h1>
+  <button onclick="chooseAttraction('male')">Male</button>
+  <button onclick="chooseAttraction('female')">Female</button>
+  <button onclick="chooseAttraction('surprise')">Surprise Me</button>
+</div>
+
+<!-- Slide 3: Enter your type -->
+<div id="slide3" class="slide">
+  <h1>What’s your type?(Please use commas!)</h1>
+  <input type="text" id="userType" placeholder="Describe your type">
+  <button onclick="submitType()">Next</button>
+</div>
+
+<!-- Slide 4: Encounter + yearning -->
+<div id="slide4" class="slide">
+  <h1>You spot someone in the park too!</h1>
+  <p id="typeDisplay"></p>
+  <p>Time slows. Their eyes meet yours, and your chest tightens. A genuine smile plasters itself on your face, only warming you up..</p>
+  <button onclick="nextSlide(5)">Keep Walking Closer</button>
+</div>
+
+<!-- Slide 5: Silent connection -->
+<div id="slide5" class="slide">
+  <h1>You both smile at each other, the underlying attraction only getting stronger</h1>
+  <p>Every second looking at each other only makes you feel better and better. The world narrows until it’s just the two of you.</p>
+  <button onclick="nextSlide(6)">Next</button>
+</div>
+
+<!-- Slide 6: First move -->
+<div id="slide6" class="slide">
+  <h1>They make the first move!</h1>
+  <p>Do you accept?</p>
+  <button id="yesButton" onclick="accept()">Yes</button>
+  <button id="noButton" onclick="decline()">No</button>
+</div>
+
+<!-- Slide 7: Cheesy ending -->
+<div id="slide7" class="slide">
+  <h1>Cupid Strikes!</h1>
+  <p id="endingText"></p>
+  <button onclick="restart()">Play Again</button>
+</div>
+
+<script>
+let fighter = '';
+let attraction = '';
+let userType = '';
+let yesButtonSize = 1;
+
+// Slide control
+function nextSlide(num) {
+  document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+  document.getElementById('slide' + num).classList.add('active');
+}
+
+// Step 1: Choose fighter
+function chooseFighter(choice) {
+  fighter = choice;
+  setupOutfits();
+  nextSlide('1b');
+}
+
+// Step 1b: Setup outfit options dynamically
+function setupOutfits() {
+  const container = document.getElementById('outfitOptions');
+  container.innerHTML = '';
+  // 3 placeholder outfits per gender using simple placeholder images
+  const outfits = ['https://via.placeholder.com/80?text=Outfit1', 
+                   'https://via.placeholder.com/80?text=Outfit2', 
+                   'https://via.placeholder.com/80?text=Outfit3'];
+  outfits.forEach((imgSrc, index) => {
+    const img = document.createElement('img');
+    img.src = imgSrc;
+    img.alt = `Outfit ${index + 1}`;
+    img.onclick = () => nextSlide(2); // proceed after selecting
+    container.appendChild(img);
+  });
+}
+
+// Step 2: Choose attraction
+function chooseAttraction(choice) {
+  if (choice === 'surprise') {
+    attraction = Math.random() < 0.5 ? 'male' : 'female';
+  } else {
+    attraction = choice;
+  }
+  nextSlide(3);
+}
+
+// Step 3: Submit type
+function submitType() {
+  const input = document.getElementById('userType').value.trim();
+  if (input === '') {
+    alert('Please enter your type!');
+    return;
+  }
+  userType = input;
+  document.getElementById('typeDisplay').innerText = `Someone who matches: "${userType}"`;
+  nextSlide(4);
+}
+
+// Accept first move
+function accept() {
+  document.getElementById('endingText').innerText = `You accepted! You and your perfect person can now share the best moments. Congratulations!.`;
+  nextSlide(7);
+}
+
+// Decline first move: Yes grows, No moves
+function decline() {
+  yesButtonSize += 0.2;
+  document.getElementById('yesButton').style.transform = `scale(${yesButtonSize})`;
+
+  const noBtn = document.getElementById('noButton');
+  const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+  const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+  const randomX = Math.floor(Math.random() * maxX);
+  const randomY = Math.floor(Math.random() * maxY);
+  noBtn.style.position = 'absolute';
+  noBtn.style.left = randomX + 'px';
+  noBtn.style.top = randomY + 'px';
+}
+
+// Restart game
+function restart() {
+  fighter = '';
+  attraction = '';
+  userType = '';
+  yesButtonSize = 1;
+  document.getElementById('yesButton').style.transform = 'scale(1)';
+  const noBtn = document.getElementById('noButton');
+  noBtn.style.left = '';
+  noBtn.style.top = '';
+  document.getElementById('userType').value = '';
+  nextSlide(0);
+}
+</script>
+
+</body>
+</html>
+
+
+
